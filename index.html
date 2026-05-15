@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA UT - Dashboard Modern</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; padding: 0 0.5rem;">
+                <div style="width: 32px; height: 32px; background: var(--primary-gradient); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                    <i data-lucide="layers" style="color: white; width: 18px;"></i>
+                </div>
+                <h2 class="logo-text" style="font-size: 1.25rem;">SITTA <span class="gradient-text">UT</span></h2>
+            </div>
+            
+            <nav>
+                <a href="index.html" class="nav-link active">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="stok.html" class="nav-link">
+                    <i data-lucide="package"></i>
+                    <span>Inventaris Stok</span>
+                </a>
+                <a href="tracking.html" class="nav-link">
+                    <i data-lucide="truck"></i>
+                    <span>Tracking DO</span>
+                </a>
+            </nav>
+
+            <div style="margin-top: auto; padding: 1rem; background: #f8fafc; border-radius: 12px;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">Petugas Logistik</div>
+                <div style="font-size: 0.875rem; font-weight: 600;">Admin UT Pusat</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header-section animate-fade-in">
+                <div>
+                    <h1 style="font-size: 1.875rem;">Selamat Datang di <span class="gradient-text">SITTA UT</span></h1>
+                    <p style="color: var(--text-muted); margin-top: 0.25rem;">Sistem Informasi Terpadu Tata Kelola Bahan Ajar</p>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <div class="card" style="padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="calendar" style="width: 16px; color: var(--primary);"></i>
+                        <span id="current-date" style="font-size: 0.875rem; font-weight: 500;"></span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="stat-grid animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="background: rgba(99, 102, 241, 0.1); padding: 0.75rem; border-radius: 12px;">
+                            <i data-lucide="package" style="color: var(--primary);"></i>
+                        </div>
+                        <span class="badge badge-success">Sistem Aktif</span>
+                    </div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Manajemen Stok</h3>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">Monitor ketersediaan bahan ajar di seluruh UPBJJ secara real-time.</p>
+                    <a href="stok.html" class="btn btn-primary" style="width: 100%;">
+                        Buka Inventaris
+                        <i data-lucide="arrow-right" style="width: 16px;"></i>
+                    </a>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="background: rgba(168, 85, 247, 0.1); padding: 0.75rem; border-radius: 12px;">
+                            <i data-lucide="truck" style="color: #a855f7;"></i>
+                        </div>
+                        <span class="badge badge-warning">2 Pending</span>
+                    </div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Tracking DO</h3>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">Lacak status pengiriman paket bahan ajar ke mahasiswa dengan mudah.</p>
+                    <a href="tracking.html" class="btn btn-primary" style="width: 100%;">
+                        Lacak Pengiriman
+                        <i data-lucide="arrow-right" style="width: 16px;"></i>
+                    </a>
+                </div>
+
+                <div class="card" style="background: var(--primary-gradient); color: white;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="background: rgba(255, 255, 255, 0.2); padding: 0.75rem; border-radius: 12px;">
+                            <i data-lucide="info" style="color: white;"></i>
+                        </div>
+                    </div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 0.25rem; color: white;">Informasi Sistem</h3>
+                    <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.875rem; margin-bottom: 1.5rem;">SITTA v2.0 menggunakan data real-time dari dataBahanAjar.js untuk akurasi inventaris.</p>
+                    <div style="font-size: 0.75rem; font-weight: 500; opacity: 0.9;">Terakhir Update: Hari Ini, 10:00</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', { 
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+        });
+    </script>
+</body>
+</html>

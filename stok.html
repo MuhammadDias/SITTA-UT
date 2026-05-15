@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventaris Stok - SITTA UT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; padding: 0 0.5rem;">
+                <div style="width: 32px; height: 32px; background: var(--primary-gradient); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                    <i data-lucide="layers" style="color: white; width: 18px;"></i>
+                </div>
+                <h2 class="logo-text" style="font-size: 1.25rem;">SITTA <span class="gradient-text">UT</span></h2>
+            </div>
+            
+            <nav>
+                <a href="index.html" class="nav-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="stok.html" class="nav-link active">
+                    <i data-lucide="package"></i>
+                    <span>Inventaris Stok</span>
+                </a>
+                <a href="tracking.html" class="nav-link">
+                    <i data-lucide="truck"></i>
+                    <span>Tracking DO</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header-section animate-fade-in">
+                <div>
+                    <h1 style="font-size: 1.875rem;">Manajemen <span class="gradient-text">Inventaris</span></h1>
+                    <p style="color: var(--text-muted); margin-top: 0.25rem;">Kelola dan monitor ketersediaan bahan ajar</p>
+                </div>
+                <div v-if="needsReorder.length > 0" class="badge badge-danger" style="padding: 0.75rem 1.25rem; font-size: 0.875rem;">
+                    <i data-lucide="alert-triangle" style="width: 18px;"></i>
+                    {{ needsReorder.length }} Item Perlu Re-order
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <div class="card animate-fade-in" style="margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+                    <label>Filter Wilayah (UPBJJ)</label>
+                    <select v-model="filterUpbjj">
+                        <option value="">Semua Wilayah</option>
+                        <option v-for="loc in upbjjList" :value="loc">{{ loc }}</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;" v-if="filterUpbjj">
+                    <label>Kategori Bahan Ajar</label>
+                    <select v-model="filterKategori">
+                        <option value="">Semua Kategori</option>
+                        <option v-for="cat in kategoriList" :value="cat">{{ cat }}</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+                    <label>Urutkan Berdasarkan</label>
+                    <select v-model="sortBy">
+                        <option value="judul">Judul (A-Z)</option>
+                        <option value="qty">Jumlah Stok (Terendah)</option>
+                    </select>
+                </div>
+
+                <button @click="resetFilter" class="btn btn-ghost">
+                    <i data-lucide="refresh-cw" style="width: 16px;"></i>
+                    Reset
+                </button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-container animate-fade-in" style="animation-delay: 0.1s;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Informasi Bahan Ajar</th>
+                            <th>Kategori</th>
+                            <th>UPBJJ</th>
+                            <th>Lokasi Rak</th>
+                            <th>Stok / Safety</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="item in filteredStok" :key="item.kode">
+                            <td>
+                                <div style="font-weight: 600; color: #0f172a;">{{ item.judul }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ item.kode }}</div>
+                            </td>
+                            <td>
+                                <span style="font-size: 0.875rem;">{{ item.kategori }}</span>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem;">
+                                    <i data-lucide="map-pin" style="width: 14px; color: var(--secondary);"></i>
+                                    {{ item.upbjj }}
+                                </div>
+                            </td>
+                            <td>
+                                <code style="background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 0.8125rem; color: var(--primary);">{{ item.lokasiRak }}</code>
+                            </td>
+                            <td>
+                                <div style="font-weight: 500;">
+                                    {{ item.qty }} 
+                                    <span style="color: var(--text-muted); font-weight: 400; font-size: 0.8125rem;">/ {{ item.safety }}</span>
+                                </div>
+                                <div style="width: 80px; height: 4px; background: #e2e8f0; border-radius: 2px; margin-top: 4px; overflow: hidden;">
+                                    <div :style="{ width: Math.min((item.qty / item.safety) * 50, 100) + '%', background: item.qty < item.safety ? 'var(--danger)' : 'var(--success)' }" style="height: 100%;"></div>
+                                </div>
+                            </td>
+                            <td>
+                                <span :class="['badge', statusClass(item)]">
+                                    <i :data-lucide="statusIcon(item)" style="width: 14px;"></i>
+                                    {{ getStatus(item).toUpperCase() }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-ghost" style="padding: 6px;" title="Lihat Detail">
+                                    <i data-lucide="external-link" style="width: 18px;"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr v-if="filteredStok.length === 0">
+                            <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                                <i data-lucide="search-x" style="width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.2;"></i>
+                                <p>Tidak ada data yang cocok dengan filter Anda.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div v-if="filteredStok.length > 0" style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 0.875rem;">
+                <div>Menampilkan {{ filteredStok.length }} item bahan ajar</div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <span class="badge" style="background: white; border: 1px solid var(--border-color);">Rp{{ filteredStok.reduce((acc, curr) => acc + (curr.harga * curr.qty), 0).toLocaleString() }} Total Estimasi Nilai Stok</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logic must be loaded before dataBahanAjar.js to apply Mixin -->
+    <script src="js/stok-app.js"></script>
+    <script src="dataBahanAjar.js"></script>
+    <script>
+        // Update Lucide icons after Vue renders
+        window.onload = () => {
+            lucide.createIcons();
+            let debounceTimer = null;
+            const appEl = document.getElementById('app');
+            const observer = new MutationObserver(() => {
+                observer.disconnect();
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    lucide.createIcons();
+                    observer.observe(appEl, { childList: true, subtree: true });
+                }, 100);
+            });
+            observer.observe(appEl, { childList: true, subtree: true });
+        };
+    </script>
+</body>
+</html>
