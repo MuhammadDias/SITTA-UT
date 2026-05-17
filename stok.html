@@ -7,6 +7,36 @@
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s}
+        .modal-box{background:#fff;border-radius:20px;width:95%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);animation:slideUp .3s ease}
+        @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 1.75rem;border-bottom:1px solid var(--border-color)}
+        .modal-header h3{font-size:1.125rem;display:flex;align-items:center;gap:.5rem}
+        .modal-body{padding:1.75rem}
+        .modal-footer{padding:1rem 1.75rem;border-top:1px solid var(--border-color);display:flex;justify-content:flex-end;gap:.75rem}
+        .close-btn{background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px;border-radius:8px;transition:all .2s}
+        .close-btn:hover{background:#f1f5f9;color:var(--danger)}
+        .detail-row{display:flex;justify-content:space-between;padding:.875rem 0;border-bottom:1px solid #f1f5f9}
+        .detail-row:last-child{border-bottom:none}
+        .detail-label{font-size:.8125rem;color:var(--text-muted);font-weight:500}
+        .detail-value{font-weight:600;color:#1e293b;text-align:right}
+        .btn-success{background:#10b981;color:#fff;border:none}
+        .btn-success:hover{background:#059669}
+        .btn-danger-outline{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+        .btn-danger-outline:hover{background:var(--danger);color:#fff}
+        .btn-sm{padding:.5rem .875rem;font-size:.8125rem;border-radius:8px}
+        .toast{position:fixed;top:1.5rem;right:1.5rem;z-index:9999;padding:1rem 1.5rem;border-radius:12px;font-weight:600;font-size:.875rem;display:flex;align-items:center;gap:.5rem;animation:slideIn .3s ease;box-shadow:0 10px 25px rgba(0,0,0,.15)}
+        .toast-success{background:#10b981;color:#fff}
+        .toast-error{background:#ef4444;color:#fff}
+        @keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+        th.sortable{cursor:pointer;user-select:none;transition:color .2s}
+        th.sortable:hover{color:var(--primary)}
+        .sort-icon{display:inline-block;margin-left:4px;font-size:.625rem;vertical-align:middle}
+        .search-input{position:relative}
+        .search-input input{padding-left:2.5rem}
+        .search-input i{position:absolute;left:.875rem;top:50%;transform:translateY(-50%);color:var(--text-muted)}
+    </style>
 </head>
 <body>
     <div id="app" class="app-container">
@@ -18,20 +48,10 @@
                 </div>
                 <h2 class="logo-text" style="font-size: 1.25rem;">SITTA <span class="gradient-text">UT</span></h2>
             </div>
-            
             <nav>
-                <a href="index.html" class="nav-link">
-                    <i data-lucide="layout-dashboard"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="stok.html" class="nav-link active">
-                    <i data-lucide="package"></i>
-                    <span>Inventaris Stok</span>
-                </a>
-                <a href="tracking.html" class="nav-link">
-                    <i data-lucide="truck"></i>
-                    <span>Tracking DO</span>
-                </a>
+                <a href="index.html" class="nav-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+                <a href="stok.html" class="nav-link active"><i data-lucide="package"></i><span>Inventaris Stok</span></a>
+                <a href="tracking.html" class="nav-link"><i data-lucide="truck"></i><span>Tracking DO</span></a>
             </nav>
         </aside>
 
@@ -42,41 +62,54 @@
                     <h1 style="font-size: 1.875rem;">Manajemen <span class="gradient-text">Inventaris</span></h1>
                     <p style="color: var(--text-muted); margin-top: 0.25rem;">Kelola dan monitor ketersediaan bahan ajar</p>
                 </div>
-                <div v-if="needsReorder.length > 0" class="badge badge-danger" style="padding: 0.75rem 1.25rem; font-size: 0.875rem;">
-                    <i data-lucide="alert-triangle" style="width: 18px;"></i>
-                    {{ needsReorder.length }} Item Perlu Re-order
+                <div style="display:flex;gap:.75rem;align-items:center">
+                    <div v-if="needsReorder.length > 0" class="badge badge-danger" style="padding: 0.75rem 1.25rem; font-size: 0.875rem;">
+                        <i data-lucide="alert-triangle" style="width: 18px;"></i>
+                        {{ needsReorder.length }} Item Perlu Re-order
+                    </div>
+                    <button @click="openAdd" class="btn btn-primary" id="btn-tambah-bahan">
+                        <i data-lucide="plus" style="width:18px"></i>
+                        Tambah Bahan Ajar
+                    </button>
                 </div>
             </header>
 
             <!-- Filters -->
             <div class="card animate-fade-in" style="margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
-                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+                <div class="form-group search-input" style="margin-bottom: 0; flex: 1.5; min-width: 220px;">
+                    <label>Cari Bahan Ajar</label>
+                    <div style="position:relative">
+                        <i data-lucide="search" style="position:absolute;left:.875rem;top:50%;transform:translateY(-50%);width:16px;color:var(--text-muted)"></i>
+                        <input type="text" v-model="searchQuery" placeholder="Cari judul atau kode..." style="padding-left:2.5rem">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 180px;">
                     <label>Filter Wilayah (UPBJJ)</label>
                     <select v-model="filterUpbjj">
                         <option value="">Semua Wilayah</option>
                         <option v-for="loc in upbjjList" :value="loc">{{ loc }}</option>
                     </select>
                 </div>
-
-                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;" v-if="filterUpbjj">
-                    <label>Kategori Bahan Ajar</label>
+                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 180px;">
+                    <label>Kategori Matakuliah</label>
                     <select v-model="filterKategori">
                         <option value="">Semua Kategori</option>
                         <option v-for="cat in kategoriList" :value="cat">{{ cat }}</option>
                     </select>
                 </div>
-
-                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 180px;">
                     <label>Urutkan Berdasarkan</label>
                     <select v-model="sortBy">
                         <option value="judul">Judul (A-Z)</option>
-                        <option value="qty">Jumlah Stok (Terendah)</option>
+                        <option value="judul_desc">Judul (Z-A)</option>
+                        <option value="qty">Stok (Terendah)</option>
+                        <option value="qty_desc">Stok (Tertinggi)</option>
+                        <option value="harga">Harga (Terendah)</option>
+                        <option value="harga_desc">Harga (Tertinggi)</option>
                     </select>
                 </div>
-
                 <button @click="resetFilter" class="btn btn-ghost">
-                    <i data-lucide="refresh-cw" style="width: 16px;"></i>
-                    Reset
+                    <i data-lucide="refresh-cw" style="width: 16px;"></i> Reset
                 </button>
             </div>
 
@@ -89,7 +122,9 @@
                             <th>Kategori</th>
                             <th>UPBJJ</th>
                             <th>Lokasi Rak</th>
+                            <th>Harga</th>
                             <th>Stok / Safety</th>
+                            <th>Catatan</th>
                             <th>Status</th>
                             <th>Aksi</th>
                         </tr>
@@ -100,9 +135,7 @@
                                 <div style="font-weight: 600; color: #0f172a;">{{ item.judul }}</div>
                                 <div style="font-size: 0.75rem; color: var(--text-muted);">{{ item.kode }}</div>
                             </td>
-                            <td>
-                                <span style="font-size: 0.875rem;">{{ item.kategori }}</span>
-                            </td>
+                            <td><span style="font-size: 0.875rem;">{{ item.kategori }}</span></td>
                             <td>
                                 <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem;">
                                     <i data-lucide="map-pin" style="width: 14px; color: var(--secondary);"></i>
@@ -113,13 +146,20 @@
                                 <code style="background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 0.8125rem; color: var(--primary);">{{ item.lokasiRak }}</code>
                             </td>
                             <td>
+                                <div style="font-weight:600;color:#1e293b">{{ formatRupiah(item.harga) }}</div>
+                            </td>
+                            <td>
                                 <div style="font-weight: 500;">
-                                    {{ item.qty }} 
+                                    {{ item.qty }}
                                     <span style="color: var(--text-muted); font-weight: 400; font-size: 0.8125rem;">/ {{ item.safety }}</span>
                                 </div>
                                 <div style="width: 80px; height: 4px; background: #e2e8f0; border-radius: 2px; margin-top: 4px; overflow: hidden;">
                                     <div :style="{ width: Math.min((item.qty / item.safety) * 50, 100) + '%', background: item.qty < item.safety ? 'var(--danger)' : 'var(--success)' }" style="height: 100%;"></div>
                                 </div>
+                            </td>
+                            <td>
+                                <div v-if="item.catatanHTML" v-html="item.catatanHTML" style="font-size: 0.8125rem; color: #475569; max-width: 180px; line-height: 1.4;"></div>
+                                <span v-else style="font-size: 0.8125rem; color: #cbd5e1;">—</span>
                             </td>
                             <td>
                                 <span :class="['badge', statusClass(item)]">
@@ -128,13 +168,21 @@
                                 </span>
                             </td>
                             <td>
-                                <button class="btn btn-ghost" style="padding: 6px;" title="Lihat Detail">
-                                    <i data-lucide="external-link" style="width: 18px;"></i>
-                                </button>
+                                <div style="display:flex;gap:4px">
+                                    <button class="btn btn-ghost btn-sm" @click="openDetail(item)" title="Lihat Detail">
+                                        <i data-lucide="eye" style="width:16px"></i>
+                                    </button>
+                                    <button class="btn btn-ghost btn-sm" @click="openEdit(item)" title="Edit">
+                                        <i data-lucide="pencil" style="width:16px"></i>
+                                    </button>
+                                    <button class="btn btn-ghost btn-sm" @click="deleteItem(item)" title="Hapus" style="color:var(--danger)">
+                                        <i data-lucide="trash-2" style="width:16px"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                         <tr v-if="filteredStok.length === 0">
-                            <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <td colspan="9" style="text-align: center; padding: 3rem; color: var(--text-muted);">
                                 <i data-lucide="search-x" style="width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.2;"></i>
                                 <p>Tidak ada data yang cocok dengan filter Anda.</p>
                             </td>
@@ -142,21 +190,181 @@
                     </tbody>
                 </table>
             </div>
-            
+
             <div v-if="filteredStok.length > 0" style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 0.875rem;">
                 <div>Menampilkan {{ filteredStok.length }} item bahan ajar</div>
                 <div style="display: flex; gap: 0.5rem;">
-                    <span class="badge" style="background: white; border: 1px solid var(--border-color);">Rp{{ filteredStok.reduce((acc, curr) => acc + (curr.harga * curr.qty), 0).toLocaleString() }} Total Estimasi Nilai Stok</span>
+                    <span class="badge" style="background: white; border: 1px solid var(--border-color);">{{ formatRupiah(filteredStok.reduce((acc, curr) => acc + (curr.harga * curr.qty), 0)) }} Total Estimasi Nilai Stok</span>
                 </div>
             </div>
         </main>
+
+        <!-- DETAIL MODAL -->
+        <div class="modal-overlay" v-if="showDetail" @click.self="closeDetail">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h3><i data-lucide="info" style="width:20px;color:var(--primary)"></i> Detail Bahan Ajar</h3>
+                    <button class="close-btn" @click="closeDetail"><i data-lucide="x" style="width:20px"></i></button>
+                </div>
+                <div class="modal-body" v-if="detailItem">
+                    <div class="detail-row"><span class="detail-label">Kode</span><span class="detail-value">{{ detailItem.kode }}</span></div>
+                    <div class="detail-row"><span class="detail-label">Judul</span><span class="detail-value">{{ detailItem.judul }}</span></div>
+                    <div class="detail-row"><span class="detail-label">Kategori</span><span class="detail-value">{{ detailItem.kategori }}</span></div>
+                    <div class="detail-row"><span class="detail-label">UPBJJ</span><span class="detail-value">{{ detailItem.upbjj }}</span></div>
+                    <div class="detail-row"><span class="detail-label">Lokasi Rak</span><span class="detail-value" style="color:var(--primary)">{{ detailItem.lokasiRak }}</span></div>
+                    <div class="detail-row"><span class="detail-label">Harga Satuan</span><span class="detail-value" style="color:#059669;font-size:1.05rem">{{ formatRupiah(detailItem.harga) }}</span></div>
+                    <div class="detail-row"><span class="detail-label">Stok Tersedia</span><span class="detail-value">{{ detailItem.qty }} unit</span></div>
+                    <div class="detail-row"><span class="detail-label">Safety Stock</span><span class="detail-value">{{ detailItem.safety }} unit</span></div>
+                    <div class="detail-row"><span class="detail-label">Total Nilai Stok</span><span class="detail-value" style="font-size:1.05rem;color:var(--primary)">{{ formatRupiah(detailItem.harga * detailItem.qty) }}</span></div>
+                    <div class="detail-row"><span class="detail-label">Status</span><span :class="['badge', statusClass(detailItem)]">{{ getStatus(detailItem) }}</span></div>
+                    <div v-if="detailItem.catatanHTML" style="margin-top:1rem;padding:1rem;background:#f8fafc;border-radius:12px">
+                        <div style="font-size:.75rem;color:var(--text-muted);font-weight:600;margin-bottom:.5rem;text-transform:uppercase">Catatan</div>
+                        <div v-html="detailItem.catatanHTML" style="font-size:.875rem;color:#334155"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-ghost" @click="closeDetail">Tutup</button>
+                    <button class="btn btn-primary" @click="closeDetail();openEdit(detailItem)"><i data-lucide="pencil" style="width:16px"></i> Edit Data</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EDIT MODAL -->
+        <div class="modal-overlay" v-if="showEdit" @click.self="closeEdit">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h3><i data-lucide="pencil" style="width:20px;color:var(--warning)"></i> Edit Bahan Ajar</h3>
+                    <button class="close-btn" @click="closeEdit"><i data-lucide="x" style="width:20px"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Kode Bahan Ajar</label>
+                        <input type="text" v-model="editForm.kode">
+                    </div>
+                    <div class="form-group">
+                        <label>Judul</label>
+                        <input type="text" v-model="editForm.judul">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                        <div class="form-group">
+                            <label>Kategori</label>
+                            <select v-model="editForm.kategori">
+                                <option v-for="cat in kategoriList" :value="cat">{{ cat }}</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>UPBJJ</label>
+                            <select v-model="editForm.upbjj">
+                                <option v-for="loc in upbjjList" :value="loc">{{ loc }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                        <div class="form-group">
+                            <label>Lokasi Rak</label>
+                            <input type="text" v-model="editForm.lokasiRak">
+                        </div>
+                        <div class="form-group">
+                            <label>Harga (Rp)</label>
+                            <input type="number" v-model.number="editForm.harga" min="0">
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                        <div class="form-group">
+                            <label>Jumlah Stok</label>
+                            <input type="number" v-model.number="editForm.qty" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Safety Stock</label>
+                            <input type="number" v-model.number="editForm.safety" min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Catatan</label>
+                        <input type="text" v-model="editForm.catatanHTML" placeholder="Catatan tambahan...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-ghost" @click="closeEdit">Batal</button>
+                    <button class="btn btn-success" @click="saveEdit"><i data-lucide="check" style="width:16px"></i> Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADD MODAL -->
+        <div class="modal-overlay" v-if="showAdd" @click.self="closeAdd">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h3><i data-lucide="plus-circle" style="width:20px;color:var(--success)"></i> Tambah Bahan Ajar Baru</h3>
+                    <button class="close-btn" @click="closeAdd"><i data-lucide="x" style="width:20px"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Kode Bahan Ajar *</label>
+                        <input type="text" v-model="addForm.kode" placeholder="Cth: EKMA4117">
+                    </div>
+                    <div class="form-group">
+                        <label>Judul *</label>
+                        <input type="text" v-model="addForm.judul" placeholder="Judul bahan ajar">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                        <div class="form-group">
+                            <label>Kategori *</label>
+                            <select v-model="addForm.kategori">
+                                <option value="">Pilih Kategori...</option>
+                                <option v-for="cat in kategoriList" :value="cat">{{ cat }}</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>UPBJJ *</label>
+                            <select v-model="addForm.upbjj">
+                                <option value="">Pilih UPBJJ...</option>
+                                <option v-for="loc in upbjjList" :value="loc">{{ loc }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                        <div class="form-group">
+                            <label>Lokasi Rak</label>
+                            <input type="text" v-model="addForm.lokasiRak" placeholder="Cth: R1-A5">
+                        </div>
+                        <div class="form-group">
+                            <label>Harga (Rp)</label>
+                            <input type="number" v-model.number="addForm.harga" min="0">
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                        <div class="form-group">
+                            <label>Jumlah Stok Awal</label>
+                            <input type="number" v-model.number="addForm.qty" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Safety Stock</label>
+                            <input type="number" v-model.number="addForm.safety" min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Catatan</label>
+                        <input type="text" v-model="addForm.catatanHTML" placeholder="Catatan tambahan...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-ghost" @click="closeAdd">Batal</button>
+                    <button class="btn btn-success" @click="saveAdd"><i data-lucide="plus" style="width:16px"></i> Tambah Data</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div v-if="showToast" :class="['toast', toastType === 'success' ? 'toast-success' : 'toast-error']">
+            <i :data-lucide="toastType === 'success' ? 'check-circle' : 'alert-circle'" style="width:18px"></i>
+            {{ toastMessage }}
+        </div>
     </div>
 
-    <!-- Logic must be loaded before dataBahanAjar.js to apply Mixin -->
     <script src="js/stok-app.js"></script>
     <script src="dataBahanAjar.js"></script>
     <script>
-        // Update Lucide icons after Vue renders
         window.onload = () => {
             lucide.createIcons();
             let debounceTimer = null;
