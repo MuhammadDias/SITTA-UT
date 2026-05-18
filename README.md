@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📦 SITTA UT
+#  SITTA UT
 
 ### Sistem Informasi Terpadu Tata Kelola Bahan Ajar
 **Universitas Terbuka**
@@ -35,14 +35,14 @@ dan monitoring stok bahan ajar di seluruh Unit Program Belajar Jarak Jauh (UPBJJ
 
 ---
 
-## ✨ Fitur Utama
+##  Fitur Utama
 
-### 📊 Dashboard
+###  Dashboard
 - Ringkasan sistem dan navigasi cepat ke seluruh modul
 - Informasi tanggal real-time
 - Status sistem aktif
 
-### 📦 Manajemen Inventaris Stok
+###  Manajemen Inventaris Stok
 | Fitur | Keterangan |
 |-------|------------|
 | **Tabel Data Lengkap** | Menampilkan kode, judul, kategori, UPBJJ, lokasi rak, harga, stok/safety, catatan, dan status |
@@ -58,7 +58,7 @@ dan monitoring stok bahan ajar di seluruh Unit Program Belajar Jarak Jauh (UPBJJ
 | **Re-order Alert** | Notifikasi jumlah item yang perlu re-order |
 | **Estimasi Nilai Stok** | Total estimasi nilai stok berdasarkan harga × quantity |
 
-### 🚚 Tracking Delivery Order
+###  Tracking Delivery Order
 | Fitur | Keterangan |
 |-------|------------|
 | **Input DO** | Form input Delivery Order dengan nomor DO otomatis |
@@ -67,14 +67,14 @@ dan monitoring stok bahan ajar di seluruh Unit Program Belajar Jarak Jauh (UPBJJ
 | **Timeline Perjalanan** | Riwayat perjalanan paket dengan timeline visual |
 | **Data Tracking** | Daftar semua DO dengan status, ekspedisi, dan total tagihan |
 
-### 💾 Persistensi Data
+###  Persistensi Data
 - Semua data tersimpan **permanen** di file `dataBahanAjar.js` (bukan hanya di cache browser)
 - Setiap operasi CRUD otomatis menyimpan ke file via REST API
 - Data tidak hilang saat refresh atau restart browser
 
 ---
 
-## 🏗 Arsitektur Sistem
+##  Arsitektur Sistem
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -128,7 +128,7 @@ dan monitoring stok bahan ajar di seluruh Unit Program Belajar Jarak Jauh (UPBJJ
 
 ---
 
-## 🛠 Teknologi yang Digunakan
+##  Teknologi yang Digunakan
 
 | Teknologi | Versi | Fungsi |
 |-----------|-------|--------|
@@ -147,28 +147,28 @@ dan monitoring stok bahan ajar di seluruh Unit Program Belajar Jarak Jauh (UPBJJ
 
 ---
 
-## 📂 Struktur Folder
+##  Struktur Folder
 
 ```
 STSI/
-├── 📄 server.js              # Express.js server (static files + API)
-├── 📄 dataBahanAjar.js        # Database file (Vue instance + semua data)
-├── 📄 package.json            # NPM dependencies & scripts
-├── 📄 .gitignore              # Git ignore rules
-├── 📄 README.md               # Dokumentasi (file ini)
+├──  server.js              # Express.js server (static files + API)
+├──  dataBahanAjar.js        # Database file (Vue instance + semua data)
+├──  package.json            # NPM dependencies & scripts
+├──  .gitignore              # Git ignore rules
+├──  README.md               # Dokumentasi (file ini)
 │
-├── 📄 index.html              # Halaman Dashboard
-├── 📄 stok.html               # Halaman Manajemen Inventaris Stok
-├── 📄 tracking.html           # Halaman Tracking Delivery Order
+├──  index.html              # Halaman Dashboard
+├──  stok.html               # Halaman Manajemen Inventaris Stok
+├──  tracking.html           # Halaman Tracking Delivery Order
 │
-├── 📁 css/
-│   └── 📄 style.css           # Stylesheet global (design system)
+├──  css/
+│  └──  style.css           # Stylesheet global (design system)
 │
-├── 📁 js/
-│   ├── 📄 stok-app.js         # Vue mixin untuk halaman Inventaris
-│   └── 📄 tracking-app.js     # Vue mixin untuk halaman Tracking
+├──  js/
+│  ├──  stok-app.js         # Vue mixin untuk halaman Inventaris
+│  └──  tracking-app.js     # Vue mixin untuk halaman Tracking
 │
-└── 📁 node_modules/           # Dependencies (auto-generated, git-ignored)
+└──  node_modules/           # Dependencies (auto-generated, git-ignored)
 ```
 
 ### Penjelasan File
@@ -186,7 +186,7 @@ STSI/
 
 ---
 
-## 📋 Prasyarat
+##  Prasyarat
 
 Pastikan sudah terinstal di komputer Anda:
 
@@ -202,7 +202,7 @@ npm --version     # Minimal v9.x.x
 
 ---
 
-## 🚀 Instalasi & Menjalankan
+##  Instalasi & Menjalankan
 
 ### 1. Clone Repository
 
@@ -248,7 +248,7 @@ cloudflared tunnel --url http://localhost:5500
 
 ---
 
-## 📖 Panduan Penggunaan
+##  Panduan Penggunaan
 
 ### Dashboard (`index.html`)
 1. Buka `http://localhost:5500`
@@ -264,16 +264,16 @@ cloudflared tunnel --url http://localhost:5500
 4. Data tersimpan otomatis ke file
 
 #### Mengedit Data
-1. Klik ikon ✏️ (pensil) pada baris yang ingin diedit
+1. Klik ikon (pensil) pada baris yang ingin diedit
 2. Ubah field yang diinginkan
 3. Klik **"Simpan Perubahan"**
 
 #### Menghapus Data
-1. Klik ikon 🗑️ (trash) pada baris yang ingin dihapus
+1. Klik ikon (trash) pada baris yang ingin dihapus
 2. Konfirmasi penghapusan
 
 #### Melihat Detail
-1. Klik ikon 👁️ (mata) pada baris yang ingin dilihat
+1. Klik ikon (mata) pada baris yang ingin dilihat
 2. Modal detail menampilkan semua informasi termasuk harga dan total nilai stok
 
 #### Filter & Sort
@@ -295,7 +295,7 @@ cloudflared tunnel --url http://localhost:5500
 
 ---
 
-## 🔌 API Endpoint
+##  API Endpoint
 
 | Method | Endpoint | Deskripsi |
 |--------|----------|-----------|
@@ -335,7 +335,7 @@ cloudflared tunnel --url http://localhost:5500
 
 ---
 
-## 📊 Skema Data
+##  Skema Data
 
 ### Objek Stok (Bahan Ajar)
 ```javascript
@@ -385,7 +385,7 @@ cloudflared tunnel --url http://localhost:5500
 
 ---
 
-## 🖼 Screenshot
+##  Screenshot
 
 > Jalankan aplikasi dan akses `http://localhost:5500` untuk melihat tampilan.
 
@@ -397,7 +397,7 @@ cloudflared tunnel --url http://localhost:5500
 
 ---
 
-## 👥 Kontributor
+##  Kontributor
 
 | Nama | Peran |
 |------|-------|
@@ -405,7 +405,7 @@ cloudflared tunnel --url http://localhost:5500
 
 ---
 
-## 📝 Lisensi
+##  Lisensi
 
 Project ini menggunakan lisensi [ISC](https://opensource.org/licenses/ISC).
 
